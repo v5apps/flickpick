@@ -6,29 +6,62 @@
 <title>Flickpick</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#fff;--ink:#16181d;--dim:#646a76;--soft:#f1f2f5;--a:#2f55d4;--b:#c93468;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#121318;--ink:#f3f4f6;--dim:#a0a6b1;--soft:#1f2128;--a:#4a6fe8;--b:#d94a7d}}
+:root{--bg:#fff;--ink:#16181d;--dim:#646a76;--soft:#f1f2f5;--a:#2f55d4;--b:#c93468;--border:rgba(22,24,29,.06);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121318;--ink:#f3f4f6;--dim:#a0a6b1;--soft:#1f2128;--a:#4a6fe8;--b:#d94a7d;--border:rgba(255,255,255,.07)}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:pan-y;overscroll-behavior-y:contain}
 body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",system-ui,sans-serif;word-break:keep-all;line-height:1.4;overflow-x:hidden}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;
   transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .22s ease,color .22s ease,opacity .22s ease,box-shadow .22s ease}
 button:active:not(:disabled){transform:scale(.95)}
-button:disabled{opacity:.4;cursor:default}
+button:disabled{opacity:.38;cursor:default}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-#app{min-height:100vh;min-height:100dvh;max-width:1080px;margin:auto;display:flex;flex-direction:column;gap:20px;
-  padding:calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
-  will-change:transform,opacity}
-header{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px;gap:12px}
+
+#app{min-height:100vh;min-height:100dvh;max-width:1080px;margin:auto;display:flex;flex-direction:column;gap:20px;position:relative;
+  padding:calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+header{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px;gap:12px;min-height:34px}
 .hdr-right{display:flex;align-items:center;gap:10px}
-.exit-btn{background:var(--soft);color:var(--ink);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700}
-.exit-btn:hover:not(:disabled){opacity:.85}
+.pill-btn{background:var(--soft);color:var(--ink);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700}
+.pill-btn:hover:not(:disabled){opacity:.85}
+
+/* 실제 움직이는 본문 영역 (헤더는 고정) */
+.stage-wrap{flex:1;display:flex;flex-direction:column;position:relative;will-change:transform,opacity}
 .stage{flex:1;display:flex;flex-direction:column;gap:24px}
 .lead{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.act{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.act{display:flex;flex-direction:column;justify-content:center;gap:14px}
 .emoji{font-size:clamp(48px,11vmin,104px);line-height:1.2}
 h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-height:1.25}
 .sub{color:var(--dim)}
+.meta-top{font-size:14px;color:var(--dim);min-height:20px;margin-bottom:-2px;animation:popIn .28s cubic-bezier(.22,1,.36,1) both}
+
+/* 첫 화면 전용 (중앙 정렬 + 상하 질문 미리보기 마퀴) */
+.start-screen{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+.start-top-bar{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(20px + env(safe-area-inset-right));z-index:10}
+.start-center{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;width:100%;max-width:420px}
+.brand-pill{display:inline-block;background:var(--soft);color:var(--dim);font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:.01em;margin-bottom:14px}
+.start-title{font-size:clamp(40px,8vmin,60px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin-bottom:28px}
+.start-btn{width:min(280px,100%)}
+
+.mq-zone{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:1;
+  -webkit-mask-image:linear-gradient(to right,transparent,black 10%,black 90%,transparent);
+  mask-image:linear-gradient(to right,transparent,black 10%,black 90%,transparent)}
+.mq-top{top:calc(40px + env(safe-area-inset-top))}
+.mq-bottom{bottom:calc(32px + env(safe-area-inset-bottom))}
+.mq-row{display:flex;width:max-content;gap:12px;margin-bottom:12px;will-change:transform}
+.mq-row.r1{opacity:.38;animation:mqLeft 42s linear infinite}
+.mq-row.r2{opacity:.24;animation:mqRight 48s linear infinite}
+.mq-row.r3{opacity:.24;animation:mqLeft 46s linear infinite}
+.mq-row.r4{opacity:.38;animation:mqRight 40s linear infinite}
+.mq-card{flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--border);
+  border-radius:14px;padding:10px 16px;white-space:nowrap}
+.mq-q{font-size:13px;font-weight:700;color:var(--ink)}
+.mq-vs{font-size:12px;font-weight:600;color:var(--dim);display:inline-flex;align-items:center;gap:5px}
+.mq-vs em{font-style:normal;opacity:.5;font-weight:500}
+.mq-em{font-size:15px;line-height:1}
+@keyframes mqLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes mqRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+
+/* 선택지 버튼 */
 .pick{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;
   min-height:clamp(72px,14vh,140px);padding:16px 22px;border-radius:16px;color:#fff;
   font-size:clamp(19px,3.4vmin,28px);font-weight:750;text-align:left}
@@ -43,15 +76,37 @@ h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-h
   animation:popIn .32s cubic-bezier(.22,1,.36,1) both}
 .badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.25);vertical-align:middle;
   animation:popIn .28s cubic-bezier(.22,1,.36,1) both}
-.main{background:var(--ink);color:var(--bg);border-radius:14px;min-height:56px;font-weight:700;font-size:17px}
+.main{background:var(--ink);color:var(--bg);border-radius:14px;min-height:56px;font-weight:700;font-size:17px;width:100%}
 .main:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
 .main:active:not(:disabled){transform:scale(.97)}
 .group{display:flex;flex-wrap:wrap;gap:8px}
-.group b{width:100%;font-size:14px}
-.opt{background:var(--soft);border-radius:99px;padding:10px 15px;min-height:44px;font-size:14px}
+.group-hdr{width:100%;display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:2px}
+.group-hdr span{font-size:12px;color:var(--dim);font-weight:500}
+.opt{background:var(--soft);border-radius:99px;padding:10px 15px;min-height:44px;font-size:14px;font-weight:500}
 .opt:hover:not(:disabled){transform:translateY(-1px)}
-.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);transform:scale(1.03)}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);transform:scale(1.03);font-weight:650}
 .opt[aria-pressed=true]:active{transform:scale(.96)}
+
+/* 나이 스와이프바 */
+.slider-card{background:var(--soft);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.slider-top{display:flex;justify-content:space-between;align-items:center}
+.slider-top b{font-size:14px}
+.age-val{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.age-range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;outline:none;cursor:pointer;touch-action:pan-x;
+  background:linear-gradient(to right,var(--ink) 0%,var(--ink) var(--p,0%),rgba(128,128,128,.25) var(--p,0%),rgba(128,128,128,.25) 100%)}
+.age-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+  background:var(--ink);border:3px solid var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;
+  transition:transform .15s cubic-bezier(.22,1,.36,1)}
+.age-range::-webkit-slider-thumb:active{transform:scale(1.18)}
+.age-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;
+  background:var(--ink);border:3px solid var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.age-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);padding:0 2px}
+.age-ticks span.on{color:var(--ink);font-weight:700}
+
+.country-row{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:14px}
+.country-row b{font-weight:700}
+.country-row span{color:var(--dim);font-size:12px;margin-left:6px}
+
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--soft);font-size:14px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
 .stat-box{background:var(--soft);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
@@ -60,15 +115,22 @@ h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-h
 .sec-title{font-size:13px;font-weight:700;color:var(--dim);margin-top:6px}
 .hist-list{max-height:220px;overflow-y:auto;padding-right:4px}
 .hist-pick{font-weight:700;white-space:nowrap}
-.swipe-hint{margin-top:4px;background:transparent;color:var(--dim);font-size:14px;font-weight:600;
-  padding:10px 0;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;
-  animation:floatUp 1.6s ease-in-out infinite}
-@keyframes floatUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+/* 첫 실행 전용 우측 중앙 스와이프 안내 */
+.swipe-guide{position:fixed;right:calc(14px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:20;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:var(--ink);color:var(--bg);border-radius:99px;padding:12px 10px;
+  font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.18);
+  animation:guideIn .35s cubic-bezier(.22,1,.36,1) both, guideFloat 1.5s ease-in-out .35s infinite}
+.swipe-guide .arr{font-size:16px;line-height:1}
+.swipe-guide .txt{writing-mode:vertical-rl;letter-spacing:.04em}
+@keyframes guideIn{from{opacity:0;transform:translate(16px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+@keyframes guideFloat{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 7px))}}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 
 /* 탭·화면 전환 애니메이션 */
-#app.view-out{animation:viewOut .2s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
-#app.view-in{animation:viewIn .32s cubic-bezier(.22,1,.36,1) both}
+.view-out{animation:viewOut .2s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+.view-in{animation:viewIn .32s cubic-bezier(.22,1,.36,1) both}
 @keyframes viewOut{
   from{opacity:1;transform:translateY(0) scale(1)}
   to{opacity:0;transform:translateY(10px) scale(.985)}
@@ -78,16 +140,16 @@ h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-h
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 
-/* 쇼츠 스타일 상하 전환 */
-#app.shorts-out{animation:shortsOut .24s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
-#app.shorts-in{animation:shortsIn .36s cubic-bezier(.22,1,.36,1) both}
+/* 쇼츠 스타일 본문 전환 (헤더는 가만히 두고 본문만 이동) */
+.shorts-out{animation:shortsOut .24s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+.shorts-in{animation:shortsIn .36s cubic-bezier(.22,1,.36,1) both}
 @keyframes shortsOut{
-  from{transform:translateY(var(--drag,0px));opacity:var(--drag-op,1)}
-  to{transform:translateY(-35vh);opacity:0}
+  from{transform:translate3d(0,var(--drag,0px),0);opacity:var(--drag-op,1)}
+  to{transform:translate3d(0,-34vh,0);opacity:0}
 }
 @keyframes shortsIn{
-  from{transform:translateY(32vh);opacity:0}
-  to{transform:translateY(0);opacity:1}
+  from{transform:translate3d(0,28vh,0);opacity:0}
+  to{transform:translate3d(0,0,0);opacity:1}
 }
 
 @media (orientation:landscape) and (min-width:560px){
@@ -95,9 +157,10 @@ h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-h
 }
 @media (orientation:landscape) and (max-height:500px){
   #app{gap:8px}.emoji{font-size:40px}h1{font-size:26px}.pick{min-height:64px}.row{padding:4px 0}
+  .mq-top{top:14px}.mq-bottom{bottom:10px}.mq-row.r2,.mq-row.r3{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  #app.shorts-out,#app.shorts-in,#app.view-out,#app.view-in,.swipe-hint,.pick .pct,.badge{animation:none}
+  .shorts-out,.shorts-in,.view-out,.view-in,.swipe-guide,.pick .pct,.badge,.mq-row{animation:none}
   button,.pick .fill{transition:none}
 }
 </style>
@@ -2326,6 +2389,8 @@ window.QUESTIONS = [
 
 
 
+
+
 'use strict';
 const COUNTRIES = {KR:'🇰🇷 한국',US:'🇺🇸 미국',JP:'🇯🇵 일본',BR:'🇧🇷 브라질',IN:'🇮🇳 인도',FR:'🇫🇷 프랑스',ID:'🇮🇩 인도네시아',MX:'🇲🇽 멕시코',ETC:'🌍 기타'};
 /* 기기 언어: 한국어면 ko, 그 외는 en */
@@ -2333,17 +2398,24 @@ const isKo = () => (navigator.languages?.[0] || navigator.language || 'en').toLo
 let KO = isKo();
 const T = (ko, en) => KO ? ko : en;
 const EN_COUNTRIES = {KR:'🇰🇷 Korea',US:'🇺🇸 USA',JP:'🇯🇵 Japan',BR:'🇧🇷 Brazil',IN:'🇮🇳 India',FR:'🇫🇷 France',ID:'🇮🇩 Indonesia',MX:'🇲🇽 Mexico',ETC:'🌍 Other'};
-const EN_CATS = {'전체':'All','음식':'Food','일상':'Daily life','연애':'Love','학교·직장':'School & work','상상':'What if','취향':'Taste','게임·디지털':'Games & digital','우정':'Friends'};
+const EN_CATS = {'음식':'Food','일상':'Daily life','연애':'Love','학교·직장':'School & work','상상':'What if','취향':'Taste','게임·디지털':'Games & digital','우정':'Friends'};
 const country = c => T(COUNTRIES[c], EN_COUNTRIES[c]);
 const cat = c => T(c, EN_CATS[c] || c);
 const txOf = (item, k) => KO ? item[k] : item[k + '_en'] || item[k];
 const tx = k => txOf(q(), k);
 const AGES = ['13-15','16-19','20-24','25-29','30+'];
-const CATS = ['전체','음식','일상','연애','학교·직장','상상','취향','게임·디지털','우정'];
+const ageLabel = a => a === '30+' ? T('30세 이상','30+') : a + T('세','');
+const INTERESTS = ['음식','일상','연애','학교·직장','상상','취향','게임·디지털','우정'];
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const loadInterests = () => {
+  try {
+    const arr = JSON.parse(load('interests') || '[]');
+    return Array.isArray(arr) ? arr.filter(c => INTERESTS.includes(c)) : [];
+  } catch { return []; }
+};
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() :
   '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 const voter = load('voter') || uuid();
@@ -2366,7 +2438,17 @@ function detectCountry() {
   return COUNTRIES[region] ? region : 'ETC';
 }
 
-let S = { step:'start', country:detectCountry(), age:load('age'), cat:'전체', deck:[], i:0, count:0, log:[], res:null, choice:null };
+const savedAge = load('age');
+const savedInterests = loadInterests();
+const hasProfile = () => load('onboarded') === '1' && AGES.includes(S.age) && S.interests.length > 0;
+
+let S = {
+  step: 'start',
+  country: detectCountry(),
+  age: AGES.includes(savedAge) ? savedAge : AGES[1],
+  interests: savedInterests,
+  deck: [], i: 0, count: 0, log: [], res: null, choice: null
+};
 let busy = false, errorMsg = '';
 
 function getConfig() {
@@ -2404,9 +2486,22 @@ function shuffle(arr) {
   return a;
 }
 
-/* 무제한 출제용 덱 생성 (안 푼 질문 우선, 다 풀면 다시 셔플해서 무한 반복) */
-function buildDeck(category, votedIds) {
-  const pool = (window.QUESTIONS || []).filter(item => category === '전체' || item.category === category);
+/* 첫 화면 배경 질문 미리보기 4줄 생성 (서로 안 겹치게 2배 복제해서 무한 루프) */
+const PREVIEW_ROWS = (() => {
+  const pool = shuffle(window.QUESTIONS || []).slice(0, 32);
+  return [pool.slice(0, 8), pool.slice(8, 16), pool.slice(16, 24), pool.slice(24, 32)];
+})();
+
+function renderMarqueeRow(items, cls) {
+  const one = items.map(it =>
+    `<div class="mq-card"><span class="mq-em">${esc(it.emoji)}</span><span class="mq-q">${esc(txOf(it, 'q'))}</span><span class="mq-vs">${esc(txOf(it, 'a'))}<em>vs</em>${esc(txOf(it, 'b'))}</span></div>`
+  ).join('');
+  return `<div class="mq-row ${cls}">${one}${one}</div>`;
+}
+
+function buildDeck(interests, votedIds) {
+  const chosen = new Set(interests);
+  const pool = (window.QUESTIONS || []).filter(item => chosen.size === 0 || chosen.has(item.category));
   const seen = new Set(votedIds || []);
   const unseen = shuffle(pool.filter(item => !seen.has(item.id)));
   const already = shuffle(pool.filter(item => seen.has(item.id)));
@@ -2429,16 +2524,67 @@ function nextQuestionInDeck() {
 
 const pct = (a, n) => n ? Math.round(a / n * 100) : 0;
 const q = () => S.deck[S.i];
-const opt = (key, value, label) => `<button class="opt" data-act="set" data-k="${key}" data-v="${value}" aria-pressed="${S[key] === value}">${label}</button>`;
-const screen = (top, lead, act) => `<header><span>Flickpick</span><div class="hdr-right">${top}</div></header>
-  <div class="stage"><div class="lead">${lead}</div><div class="act">${act}${errorMsg ? `<p role="alert">${esc(errorMsg)}</p>` : ''}</div></div>`;
+const getStageEl = () => app.querySelector('.stage-wrap') || app;
+const screen = (top, lead, act, extra = '') => `<header><span>Flickpick</span><div class="hdr-right">${top}</div></header>
+  <div class="stage-wrap"><div class="stage"><div class="lead">${lead}</div><div class="act">${act}${errorMsg ? `<p role="alert">${esc(errorMsg)}</p>` : ''}</div></div></div>${extra}`;
 
 const views = {
-  start: () => screen('', `<h1>${T('둘 중 하나 고르고,<br>다른 사람들의 선택을 확인해봐','Pick one.<br>See what everyone else picked.')}</h1><p class="sub">${T('질문은 무제한! 원할 때 나가기를 누르면 내 선택 통계를 한눈에 정리해 드려요.','Unlimited questions! Tap Exit anytime to see a summary of your stats.')}</p>`,
-    `<p class="sub">${T('내 나라','Your country')}: ${country(S.country)} (${T('자동','auto')})</p>
-     <div class="group"><b>${T('나이대','Age')}</b>${AGES.map(a => opt('age', a, a === '30+' ? T('30세 이상','30+') : a + T('세',''))).join('')}</div>
-     <div class="group"><b>${T('주제','Topic')}</b>${CATS.map(c => opt('cat', c, cat(c))).join('')}</div>
-     <button class="main" data-act="begin" ${S.country && S.age && !busy ? '' : 'disabled'}>${busy ? T('질문을 불러오는 중','Loading') : T('시작하기','Start')}</button>`),
+  start() {
+    const topBtn = hasProfile()
+      ? `<div class="start-top-bar"><button class="pill-btn" data-act="open-setup">${T('내 정보','Profile')}</button></div>`
+      : '';
+    return `<div class="start-screen">
+      ${topBtn}
+      <div class="mq-zone mq-top">
+        ${renderMarqueeRow(PREVIEW_ROWS[0], 'r1')}
+        ${renderMarqueeRow(PREVIEW_ROWS[1], 'r2')}
+      </div>
+      <div class="start-center">
+        <span class="brand-pill">${T('둘 중 어떤게 좋아?','Which one do you prefer?')}</span>
+        <h1 class="start-title">Flickpick</h1>
+        <button class="main start-btn" data-act="start-click" ${busy ? 'disabled' : ''}>${busy ? T('질문을 불러오는 중','Loading') : T('시작하기','Start')}</button>
+        ${errorMsg ? `<p role="alert" style="margin-top:12px">${esc(errorMsg)}</p>` : ''}
+      </div>
+      <div class="mq-zone mq-bottom">
+        ${renderMarqueeRow(PREVIEW_ROWS[2], 'r3')}
+        ${renderMarqueeRow(PREVIEW_ROWS[3], 'r4')}
+      </div>
+    </div>`;
+  },
+
+  setup() {
+    const ageIdx = Math.max(0, AGES.indexOf(S.age));
+    const fillPct = (ageIdx / (AGES.length - 1)) * 100;
+    const interestBtns = INTERESTS.map(c => {
+      const on = S.interests.includes(c);
+      return `<button class="opt" data-act="toggle-interest" data-v="${c}" aria-pressed="${on}">${cat(c)}</button>`;
+    }).join('');
+    const ticks = AGES.map((a, idx) =>
+      `<span class="${idx === ageIdx ? 'on' : ''}">${a === '30+' ? '30+' : a}</span>`
+    ).join('');
+    const canStart = S.interests.length > 0 && !busy;
+
+    return screen(`<button class="pill-btn" data-act="back-start">${T('닫기','Close')}</button>`,
+      `<h1>${T('잠깐!<br>질문에 답하기 전에 부탁드려요','Wait!<br>Quick setup before we start')}</h1>
+       <p class="sub">${T('나라와 나이대, 관심사는 익명 통계와 맞춤 질문에 쓰여요.','Your country, age group, and interests help personalize questions and anonymous stats.')}</p>`,
+      `<div class="country-row">
+         <span>${T('내 나라','Your country')}</span>
+         <div><b>${country(S.country)}</b><span>(${T('자동','auto')})</span></div>
+       </div>
+       <div class="slider-card">
+         <div class="slider-top">
+           <b>${T('나이대','Age')}</b>
+           <span class="age-val" id="age-val">${ageLabel(S.age)}</span>
+         </div>
+         <input class="age-range" id="age-slider" type="range" min="0" max="${AGES.length - 1}" step="1" value="${ageIdx}" style="--p:${fillPct}%">
+         <div class="age-ticks" id="age-ticks">${ticks}</div>
+       </div>
+       <div class="group">
+         <div class="group-hdr"><b>${T('관심사','Interests')}</b><span>${T('여러 개 선택 가능','Pick one or more')}</span></div>
+         ${interestBtns}
+       </div>
+       <button class="main" data-act="begin" ${canStart ? '' : 'disabled'}>${busy ? T('질문을 불러오는 중','Loading') : T('완료하고 시작하기','Save & Start')}</button>`);
+  },
 
   question() {
     const answered = !!S.res;
@@ -2451,9 +2597,15 @@ const views = {
       pB = 100 - pA;
       if (r.peer && r.peer.n > 0) {
         const same = pct(S.choice === 'a' ? r.peer.a : r.peer.n - r.peer.a, r.peer.n);
-        peerText = T(` · 같은 나라 또래의 ${same}%와 같은 선택`, ` · ${same}% of your peers agree`);
+        peerText = T(` · 또래 ${same}% 일치`, ` · ${same}% peers`);
       }
     }
+
+    /* n명 참여는 선택지 위에 표시 */
+    const metaTop = answered
+      ? `<p class="meta-top">${T(`총 ${totalAll}명 참여`, `${totalAll} votes`)}${peerText}</p>`
+      : '';
+
     const btns = ['a', 'b'].map(k => {
       const p = k === 'a' ? pA : pB;
       const picked = answered && S.choice === k;
@@ -2465,17 +2617,19 @@ const views = {
       </button>`;
     }).join('');
 
-    const footer = answered
-      ? `<p class="sub">${T(`총 ${totalAll}명 참여`, `${totalAll} votes`)}${peerText}</p>
-         <button class="swipe-hint" data-act="next">${T('위로 스와이프해서 다음 질문 ↑','Swipe up for next ↑')}</button>`
+    /* 처음 실행 때만 화면 우측 중앙에 스와이프 안내 표시 */
+    const showGuide = answered && load('swipe_seen') !== '1';
+    const guideHtml = showGuide
+      ? `<button class="swipe-guide" data-act="next" aria-label="next"><span class="arr">↑</span><span class="txt">${T('스와이프','SWIPE')}</span></button>`
       : '';
 
-    const topHtml = `<span>${T(`${S.count + 1}번째 질문`, `Q${S.count + 1}`)}</span>
-      <button class="exit-btn" data-act="exit">${T('나가기','Exit')}</button>`;
+    const topHtml = `<span id="q-counter">${T(`${S.count + 1}번째 질문`, `Q${S.count + 1}`)}</span>
+      <button class="pill-btn" data-act="exit">${T('나가기','Exit')}</button>`;
 
     return screen(topHtml,
       `<div class="emoji">${esc(q().emoji)}</div><p class="sub">${esc(cat(q().category))}</p><h1>${esc(tx('q'))}</h1>`,
-      btns + footer);
+      metaTop + btns,
+      guideHtml);
   },
 
   final() {
@@ -2534,29 +2688,27 @@ const views = {
 
 const render = (mode = '') => {
   document.documentElement.lang = T('ko','en');
-  app.style.transform = '';
-  app.style.opacity = '';
-  app.style.transition = '';
-  app.classList.remove('shorts-out', 'shorts-in', 'view-out', 'view-in');
+  app.classList.remove('view-out', 'view-in');
   app.innerHTML = views[S.step]();
   if (S.step === 'question' && S.res) {
     requestAnimationFrame(() => {
       app.querySelectorAll('.pick .fill').forEach(el => { el.style.width = el.dataset.p + '%'; });
     });
   }
+  const target = mode === 'shorts' ? getStageEl() : app;
   if (mode === 'shorts') {
-    void app.offsetWidth;
-    app.classList.add('shorts-in');
+    void target.offsetWidth;
+    target.classList.add('shorts-in');
   } else if (mode === 'view') {
-    void app.offsetWidth;
-    app.classList.add('view-in');
+    void target.offsetWidth;
+    target.classList.add('view-in');
   }
 };
 
 const transitionView = (fn) => {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { fn(); render(); scrollTo(0, 0); return; }
   busy = true;
-  app.classList.remove('shorts-in', 'view-in');
+  app.classList.remove('view-in');
   app.classList.add('view-out');
   setTimeout(() => {
     fn();
@@ -2566,14 +2718,18 @@ const transitionView = (fn) => {
   }, 190);
 };
 
+/* 상단 헤더는 고정, 본문(.stage-wrap)만 부드럽게 쇼츠 전환 */
 const transitionNext = (fn, dragY = 0, dragOp = 1) => {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { fn(); render(); scrollTo(0, 0); return; }
   busy = true;
-  app.style.transition = '';
-  app.style.setProperty('--drag', `${dragY}px`);
-  app.style.setProperty('--drag-op', String(dragOp));
-  app.classList.remove('shorts-in', 'view-in');
-  app.classList.add('shorts-out');
+  const st = getStageEl();
+  const guide = app.querySelector('.swipe-guide');
+  if (guide) guide.style.opacity = '0';
+  st.style.transition = '';
+  st.style.setProperty('--drag', `${dragY}px`);
+  st.style.setProperty('--drag-op', String(dragOp));
+  st.classList.remove('shorts-in');
+  st.classList.add('shorts-out');
   setTimeout(() => {
     fn();
     busy = false;
@@ -2600,6 +2756,7 @@ function formatError(err) {
 
 function goNext(dragY = 0, dragOp = 1) {
   if (busy || S.step !== 'question' || !S.res) return;
+  save('swipe_seen', '1');
   transitionNext(() => {
     S.res = null;
     S.choice = null;
@@ -2607,10 +2764,56 @@ function goNext(dragY = 0, dragOp = 1) {
   }, dragY, dragOp);
 }
 
+async function startSession() {
+  busy = true;
+  app.querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    save('age', S.age);
+    save('interests', JSON.stringify(S.interests));
+    save('onboarded', '1');
+    const votedIds = await rpc('get_voted_ids', { p_voter: voter });
+    const deck = buildDeck(S.interests, votedIds);
+    if (!deck.length) throw new Error('empty');
+    busy = false;
+    return transitionView(() => {
+      Object.assign(S, { deck, i:0, count:0, log:[], res:null, choice:null, step:'question' });
+    });
+  } catch (err) {
+    console.error(err);
+    errorMsg = formatError(err);
+    busy = false;
+    render();
+    scrollTo(0, 0);
+  }
+}
+
 async function act(name, el) {
   if (busy) return;
   errorMsg = '';
-  if (name === 'set') { S[el.dataset.k] = el.dataset.v; save(el.dataset.k, el.dataset.v); return render(); }
+  if (name === 'start-click') {
+    if (!hasProfile()) {
+      return transitionView(() => { S.step = 'setup'; });
+    }
+    return startSession();
+  }
+  if (name === 'open-setup') {
+    return transitionView(() => { S.step = 'setup'; });
+  }
+  if (name === 'back-start') {
+    return transitionView(() => { S.step = 'start'; });
+  }
+  if (name === 'toggle-interest') {
+    const v = el.dataset.v;
+    const idx = S.interests.indexOf(v);
+    if (idx >= 0) S.interests.splice(idx, 1);
+    else S.interests.push(v);
+    save('interests', JSON.stringify(S.interests));
+    return render();
+  }
+  if (name === 'begin') {
+    if (!S.interests.length) return;
+    return startSession();
+  }
   if (name === 'next') return goNext();
   if (name === 'exit') {
     return transitionView(() => {
@@ -2627,18 +2830,10 @@ async function act(name, el) {
     });
   }
 
-  busy = true;
-  app.querySelectorAll('button').forEach(b => b.disabled = true);
-  try {
-    if (name === 'begin') {
-      const votedIds = await rpc('get_voted_ids', { p_voter: voter });
-      const deck = buildDeck(S.cat, votedIds);
-      if (!deck.length) throw new Error('empty');
-      busy = false;
-      return transitionView(() => {
-        Object.assign(S, { deck, i:0, count:0, log:[], res:null, choice:null, step:'question' });
-      });
-    } else if (name === 'choose') {
+  if (name === 'choose') {
+    busy = true;
+    app.querySelectorAll('button').forEach(b => b.disabled = true);
+    try {
       const choice = el.dataset.v;
       const item = q();
       const r = await rpc('fp_cast_vote', { p_voter: voter, p_q: item.id, p_choice: choice, p_country: S.country, p_age: S.age });
@@ -2647,22 +2842,35 @@ async function act(name, el) {
       S.choice = choice;
       S.res = r;
       S.log.push({ item, choice, res: r, myPct: pct(myVotes, totalAll) });
+    } catch (err) {
+      console.error(err);
+      errorMsg = formatError(err);
     }
-  } catch (err) {
-    console.error(err);
-    errorMsg = formatError(err);
+    busy = false;
+    render();
+    scrollTo(0, 0);
   }
-  busy = false;
-  render();
-  scrollTo(0, 0);
 }
 
 let last = 0;
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  if (!el || (el.dataset.act !== 'set' && Date.now() - last < 250)) return;
+  if (!el || (el.dataset.act !== 'toggle-interest' && Date.now() - last < 250)) return;
   last = Date.now();
   act(el.dataset.act, el);
+});
+
+/* 나이 스와이프바 실시간 반응 */
+app.addEventListener('input', e => {
+  if (e.target.id !== 'age-slider') return;
+  const idx = Number(e.target.value);
+  S.age = AGES[idx];
+  save('age', S.age);
+  const p = (idx / (AGES.length - 1)) * 100;
+  e.target.style.setProperty('--p', `${p}%`);
+  const valEl = document.getElementById('age-val');
+  if (valEl) valEl.textContent = ageLabel(S.age);
+  document.querySelectorAll('#age-ticks span').forEach((sp, i) => sp.classList.toggle('on', i === idx));
 });
 
 addEventListener('keydown', e => {
@@ -2678,28 +2886,30 @@ addEventListener('keydown', e => {
   }
 });
 
-/* 쇼츠 스타일 직접 드래그 스와이프 (답변 완료 후 위로 밀면 다음 질문) */
+/* 쇼츠 스타일 직접 드래그 스와이프 (헤더는 고정, 본문만 부드럽게 이동) */
 let startY = null, startT = 0, dragY = 0;
 addEventListener('touchstart', e => {
   if (busy || S.step !== 'question' || !S.res) { startY = null; return; }
   startY = e.touches[0].clientY;
   startT = Date.now();
   dragY = 0;
-  app.style.transition = 'none';
+  const st = getStageEl();
+  st.style.transition = 'none';
 }, { passive:true });
 
 addEventListener('touchmove', e => {
   if (startY === null) return;
   const dy = e.touches[0].clientY - startY;
+  const st = getStageEl();
   if (dy < 0) {
     dragY = dy;
     const op = Math.max(0.25, 1 + dy / (innerHeight * 0.6));
-    app.style.transform = `translateY(${dy}px)`;
-    app.style.opacity = String(op);
+    st.style.transform = `translate3d(0,${dy}px,0)`;
+    st.style.opacity = String(op);
   } else {
     dragY = 0;
-    app.style.transform = '';
-    app.style.opacity = '';
+    st.style.transform = '';
+    st.style.opacity = '';
   }
 }, { passive:true });
 
@@ -2708,13 +2918,14 @@ addEventListener('touchend', () => {
   const dt = Math.max(1, Date.now() - startT);
   const velocity = -dragY / dt;
   const op = Math.max(0.25, 1 + dragY / (innerHeight * 0.6));
+  const st = getStageEl();
   startY = null;
   if (dragY < -65 || (dragY < -25 && velocity > 0.35)) {
     goNext(dragY, op);
   } else if (dragY < 0) {
-    app.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1), opacity .22s ease';
-    app.style.transform = 'translateY(0)';
-    app.style.opacity = '1';
+    st.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1), opacity .22s ease';
+    st.style.transform = 'translate3d(0,0,0)';
+    st.style.opacity = '1';
   }
   dragY = 0;
 }, { passive:true });
