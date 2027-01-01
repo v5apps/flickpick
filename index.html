@@ -39,6 +39,20 @@ h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-h
 @media (orientation:landscape) and (max-height:500px){
   #app{gap:8px}.emoji{font-size:40px}h1{font-size:26px}.pick{min-height:64px}.split{height:46px}.row{padding:4px 0}
 }
+body{overflow-x:hidden}
+#app.shorts-out{animation:shortsOut .26s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+#app.shorts-in{animation:shortsIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes shortsOut{
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(-28vh);opacity:0}
+}
+@keyframes shortsIn{
+  from{transform:translateY(32vh);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  #app.shorts-out,#app.shorts-in{animation:none}
+}
 </style>
 </head>
 <body>
@@ -2390,7 +2404,27 @@ const views = {
       <button class="main" data-act="again">${T('새 질문으로 다시 하기','Play again')}</button>`);
   }
 };
-const render = () => { document.documentElement.lang = T('ko','en'); app.innerHTML = views[S.step](); };
+const render = (animate = false) => {
+  document.documentElement.lang = T('ko','en');
+  app.classList.remove('shorts-out', 'shorts-in');
+  app.innerHTML = views[S.step]();
+  if (animate) {
+    void app.offsetWidth;
+    app.classList.add('shorts-in');
+  }
+};
+const transitionNext = (fn) => {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { fn(); render(false); scrollTo(0, 0); return; }
+  busy = true;
+  app.classList.remove('shorts-in');
+  app.classList.add('shorts-out');
+  setTimeout(() => {
+    fn();
+    busy = false;
+    render(true);
+    scrollTo(0, 0);
+  }, 240);
+};
 addEventListener('languagechange', () => { KO = isKo(); render(); });
 
 function formatError(err) {
@@ -2404,7 +2438,7 @@ function formatError(err) {
   if (m === 'HTTP_401' || m === 'HTTP_403') {
     return T('인증에 실패했어요(401/403). index.html의 CONFIG anon key를 확인해 주세요.', 'Authentication failed (401/403). Please check your anon key in CONFIG.');
   }
-  return T('서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.', 'Could not reach the server. Please try again.');
+  return T(`서버에 연결하지 못했어요${m ? ' (' + m + ')' : ''}. 잠시 후 다시 눌러 주세요.`, `Could not reach the server${m ? ' (' + m + ')' : ''}. Please try again.`);
 }
 
 async function act(name, el) {
@@ -2412,7 +2446,7 @@ async function act(name, el) {
   errorMsg = '';
   if (name === 'set') { S[el.dataset.k] = el.dataset.v; save(el.dataset.k, el.dataset.v); return render(); }
   if (name === 'choose') { S.choice = el.dataset.v; S.step = 'predict'; }
-  else if (name === 'next') { if (++S.i < S.list.length) S.step = 'question'; else S.step = 'final'; }
+  else if (name === 'next') { return transitionNext(() => { if (++S.i < S.list.length) S.step = 'question'; else S.step = 'final'; }); }
   else if (name === 'again') S.step = 'start';
   else {
     busy = true;
@@ -2424,7 +2458,7 @@ async function act(name, el) {
         if (!list.length) throw new Error('empty');
         Object.assign(S, { list, i:0, hits:0, scored:0, log:[], step:'question' });
       } else {
-        const r = await rpc('cast_vote', { p_voter: voter, p_q: q().id, p_choice: S.choice, p_country: S.country, p_age: S.age });
+        const r = await rpc('fp_cast_vote', { p_voter: voter, p_q: q().id, p_choice: S.choice, p_country: S.country, p_age: S.age });
         const tie = r.a * 2 === r.total;
         S.hit = tie ? null : el.dataset.v === (r.a * 2 > r.total ? 'a' : 'b');
         if (!tie) { S.scored++; if (S.hit) S.hits++; }
