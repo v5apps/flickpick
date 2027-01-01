@@ -44,8 +44,2225 @@ h1{font-size:clamp(28px,6vmin,52px);font-weight:800;letter-spacing:-.03em;line-h
 <body>
 <main id="app"></main>
 <noscript>자바스크립트를 켜 주세요. Please enable JavaScript.</noscript>
-<script src="config.js"></script>
 <script>
+// ============================================================
+// Supabase 설정 (Supabase Dashboard > Project Settings > API)
+// 아래 두 값에 본인 프로젝트의 Project URL과 anon public key를 입력하세요.
+// ============================================================
+window.CONFIG = {
+  url: 'https://wpkxizwgjopavkjiyytz.supabase.co',
+  key: 'sb_publishable_mmVl9Rb5A336hozU2bpgMA_SAJgFQf8'
+};
+
+// Flickpick 질문 목록 (총 200개)
+// 형식: [id, 카테고리, 이모지, 한국어질문, A, B, 영어질문, A_en, B_en]
+// 질문을 추가할 때는 SQL을 건드릴 필요 없이 아래 배열에 한 줄만 추가하세요.
+window.QUESTIONS = [
+  [
+    "food_01",
+    "음식",
+    "🍤",
+    "탕수육 소스는?",
+    "부먹",
+    "찍먹",
+    "Sweet and sour pork sauce?",
+    "Pour it",
+    "Dip it"
+  ],
+  [
+    "food_02",
+    "음식",
+    "🍫",
+    "민트초코는?",
+    "맛있어",
+    "치약 맛",
+    "Mint chocolate?",
+    "Delicious",
+    "Toothpaste"
+  ],
+  [
+    "food_03",
+    "음식",
+    "🍜",
+    "라면 면발은?",
+    "꼬들꼬들",
+    "푹 익힘",
+    "Ramen noodles?",
+    "Firm",
+    "Soft"
+  ],
+  [
+    "food_04",
+    "음식",
+    "🍕",
+    "파인애플 피자는?",
+    "인정",
+    "반대",
+    "Pineapple on pizza?",
+    "Yes",
+    "No"
+  ],
+  [
+    "food_05",
+    "음식",
+    "🍗",
+    "치킨은?",
+    "후라이드",
+    "양념",
+    "Fried chicken?",
+    "Plain",
+    "Sauced"
+  ],
+  [
+    "food_06",
+    "음식",
+    "🌶️",
+    "평생 하나를 포기한다면?",
+    "매운맛",
+    "단맛",
+    "Give one up forever?",
+    "Spicy",
+    "Sweet"
+  ],
+  [
+    "food_07",
+    "음식",
+    "🍚",
+    "카레 먹는 법은?",
+    "비벼 먹기",
+    "떠먹기",
+    "How do you eat curry rice?",
+    "Mix it",
+    "Scoop it"
+  ],
+  [
+    "food_08",
+    "음식",
+    "☕",
+    "한겨울 커피는?",
+    "아이스",
+    "따뜻하게",
+    "Coffee in midwinter?",
+    "Iced",
+    "Hot"
+  ],
+  [
+    "food_09",
+    "음식",
+    "🥟",
+    "만두는?",
+    "찐만두",
+    "군만두",
+    "Dumplings?",
+    "Steamed",
+    "Pan-fried"
+  ],
+  [
+    "food_10",
+    "음식",
+    "🐟",
+    "붕어빵은 어디부터?",
+    "머리부터",
+    "꼬리부터",
+    "Eat fish-shaped pastry from?",
+    "Head first",
+    "Tail first"
+  ],
+  [
+    "food_11",
+    "음식",
+    "🫘",
+    "붕어빵 속은?",
+    "팥",
+    "슈크림",
+    "Pastry filling?",
+    "Red bean",
+    "Custard"
+  ],
+  [
+    "food_12",
+    "음식",
+    "🥚",
+    "계란후라이는?",
+    "반숙",
+    "완숙",
+    "Fried egg?",
+    "Runny yolk",
+    "Fully cooked"
+  ],
+  [
+    "food_13",
+    "음식",
+    "🍑",
+    "복숭아는?",
+    "물복",
+    "딱복",
+    "Peaches?",
+    "Soft",
+    "Crunchy"
+  ],
+  [
+    "food_14",
+    "음식",
+    "🍝",
+    "중식 대표 메뉴는?",
+    "짜장면",
+    "짬뽕",
+    "Chinese noodles?",
+    "Jajangmyeon",
+    "Jjamppong"
+  ],
+  [
+    "food_15",
+    "음식",
+    "🧊",
+    "냉면은?",
+    "물냉면",
+    "비빔냉면",
+    "Cold noodles?",
+    "In broth",
+    "Spicy mixed"
+  ],
+  [
+    "food_16",
+    "음식",
+    "🍔",
+    "햄버거 세트 음료는?",
+    "콜라",
+    "사이다",
+    "Burger combo drink?",
+    "Cola",
+    "Lemon-lime soda"
+  ],
+  [
+    "food_17",
+    "음식",
+    "🍟",
+    "감자튀김 케첩은?",
+    "찍어 먹기",
+    "뿌려 먹기",
+    "Ketchup on fries?",
+    "Dip it",
+    "Drizzle it"
+  ],
+  [
+    "food_18",
+    "음식",
+    "🥩",
+    "고기 먹을 때?",
+    "쌈 싸 먹기",
+    "그냥 먹기",
+    "Eating BBQ meat?",
+    "In a wrap",
+    "Plain"
+  ],
+  [
+    "food_19",
+    "음식",
+    "🍲",
+    "김치찌개 vs 된장찌개?",
+    "김치찌개",
+    "된장찌개",
+    "Korean stew?",
+    "Kimchi stew",
+    "Soybean stew"
+  ],
+  [
+    "food_20",
+    "음식",
+    "🍦",
+    "아이스크림은?",
+    "콘",
+    "컵",
+    "Ice cream in a?",
+    "Cone",
+    "Cup"
+  ],
+  [
+    "food_21",
+    "음식",
+    "🍞",
+    "식빵 테두리는?",
+    "먹는다",
+    "남긴다",
+    "Bread crusts?",
+    "Eat them",
+    "Leave them"
+  ],
+  [
+    "food_22",
+    "음식",
+    "🍰",
+    "좋아하는 디저트는?",
+    "케이크",
+    "쿠키",
+    "Favorite dessert?",
+    "Cake",
+    "Cookies"
+  ],
+  [
+    "food_23",
+    "음식",
+    "🥛",
+    "시리얼 먹을 때?",
+    "시리얼 먼저",
+    "우유 먼저",
+    "Cereal bowl?",
+    "Cereal first",
+    "Milk first"
+  ],
+  [
+    "food_24",
+    "음식",
+    "🍣",
+    "초밥 vs 삼겹살?",
+    "초밥",
+    "삼겹살",
+    "Sushi or pork belly?",
+    "Sushi",
+    "Pork belly"
+  ],
+  [
+    "food_25",
+    "음식",
+    "🍿",
+    "영화관 팝콘은?",
+    "달콤",
+    "고소",
+    "Movie popcorn?",
+    "Sweet",
+    "Salty"
+  ],
+  [
+    "daily_01",
+    "일상",
+    "🌙",
+    "평생 하나만 된다면?",
+    "아침형 인간",
+    "밤형 인간",
+    "Be one forever?",
+    "Early bird",
+    "Night owl"
+  ],
+  [
+    "daily_02",
+    "일상",
+    "📱",
+    "약속 잡을 때는?",
+    "전화",
+    "메시지",
+    "Making plans?",
+    "Call",
+    "Text"
+  ],
+  [
+    "daily_03",
+    "일상",
+    "⏰",
+    "알람은?",
+    "한 번에 기상",
+    "5분마다 여러 개",
+    "Your alarm?",
+    "Up on the first",
+    "Several snoozes"
+  ],
+  [
+    "daily_04",
+    "일상",
+    "🚿",
+    "샤워는 언제?",
+    "아침",
+    "밤",
+    "When do you shower?",
+    "Morning",
+    "Night"
+  ],
+  [
+    "daily_05",
+    "일상",
+    "🧳",
+    "여행 짐은 언제 싸?",
+    "며칠 전",
+    "출발 직전",
+    "When do you pack?",
+    "Days ahead",
+    "Last minute"
+  ],
+  [
+    "daily_06",
+    "일상",
+    "🛋️",
+    "완벽한 주말은?",
+    "밖에서 놀기",
+    "집에서 쉬기",
+    "Perfect weekend?",
+    "Going out",
+    "Staying in"
+  ],
+  [
+    "daily_07",
+    "일상",
+    "🔋",
+    "배터리 20%라면?",
+    "바로 충전",
+    "아직 여유",
+    "Battery at 20%?",
+    "Charge now",
+    "Still fine"
+  ],
+  [
+    "daily_08",
+    "일상",
+    "☔",
+    "비 올 확률 40%면?",
+    "우산 챙김",
+    "그냥 나감",
+    "40% chance of rain?",
+    "Take an umbrella",
+    "Risk it"
+  ],
+  [
+    "daily_09",
+    "일상",
+    "🪥",
+    "치약은 어디서부터?",
+    "끝에서부터",
+    "중간에서 꾹",
+    "Squeeze toothpaste from?",
+    "The bottom",
+    "The middle"
+  ],
+  [
+    "daily_10",
+    "일상",
+    "🛏️",
+    "이불 정리는?",
+    "매일 한다",
+    "안 한다",
+    "Making your bed?",
+    "Every day",
+    "Never"
+  ],
+  [
+    "daily_11",
+    "일상",
+    "🚌",
+    "버스·지하철 타면?",
+    "창가 자리",
+    "복도 자리",
+    "On transit?",
+    "Window seat",
+    "Aisle seat"
+  ],
+  [
+    "daily_12",
+    "일상",
+    "🛒",
+    "쇼핑은?",
+    "온라인",
+    "오프라인",
+    "Shopping?",
+    "Online",
+    "In-store"
+  ],
+  [
+    "daily_13",
+    "일상",
+    "🎧",
+    "혼자 걸을 때는?",
+    "음악 듣기",
+    "그냥 걷기",
+    "Walking alone?",
+    "With music",
+    "No music"
+  ],
+  [
+    "daily_14",
+    "일상",
+    "🍽️",
+    "설거지는?",
+    "먹고 바로",
+    "모아서 한 번에",
+    "Doing dishes?",
+    "Right away",
+    "Pile them up"
+  ],
+  [
+    "daily_15",
+    "일상",
+    "🚗",
+    "약속 장소 도착은?",
+    "10분 일찍",
+    "딱 맞춰서",
+    "Arriving at a meetup?",
+    "10 min early",
+    "Right on time"
+  ],
+  [
+    "daily_16",
+    "일상",
+    "🌤️",
+    "더 좋은 날씨는?",
+    "맑은 날",
+    "비 오는 날",
+    "Better weather?",
+    "Sunny",
+    "Rainy"
+  ],
+  [
+    "daily_17",
+    "일상",
+    "💤",
+    "잠잘 때 불은?",
+    "완전 소등",
+    "무드등 켜기",
+    "Sleeping lights?",
+    "Pitch dark",
+    "Night light"
+  ],
+  [
+    "daily_18",
+    "일상",
+    "🧦",
+    "집에서 양말은?",
+    "신는다",
+    "벗는다",
+    "Socks at home?",
+    "On",
+    "Off"
+  ],
+  [
+    "daily_19",
+    "일상",
+    "📦",
+    "택배가 오면?",
+    "바로 뜯기",
+    "나중에 뜯기",
+    "When a package arrives?",
+    "Open immediately",
+    "Open later"
+  ],
+  [
+    "daily_20",
+    "일상",
+    "🗓️",
+    "일정 관리는?",
+    "앱·캘린더",
+    "머릿속 기억",
+    "Tracking schedules?",
+    "Calendar app",
+    "In my head"
+  ],
+  [
+    "daily_21",
+    "일상",
+    "🏃",
+    "운동한다면?",
+    "아침 운동",
+    "저녁 운동",
+    "Working out?",
+    "Morning",
+    "Evening"
+  ],
+  [
+    "daily_22",
+    "일상",
+    "☕",
+    "카페에서 주로?",
+    "할 일 하기",
+    "수다·휴식",
+    "At a cafe?",
+    "Get work done",
+    "Relax & chat"
+  ],
+  [
+    "daily_23",
+    "일상",
+    "🧹",
+    "방 청소는?",
+    "조금씩 자주",
+    "한 번에 몰아서",
+    "Cleaning your room?",
+    "Little by little",
+    "All at once"
+  ],
+  [
+    "daily_24",
+    "일상",
+    "💳",
+    "결제할 때 영수증은?",
+    "받는다",
+    "버려달라고 함",
+    "Store receipts?",
+    "Keep them",
+    "No thanks"
+  ],
+  [
+    "daily_25",
+    "일상",
+    "🚪",
+    "엘리베이터 닫힘 버튼?",
+    "누른다",
+    "기다린다",
+    "Elevator close button?",
+    "Press it",
+    "Wait"
+  ],
+  [
+    "love_01",
+    "연애",
+    "💬",
+    "썸 상대가 3시간째 답이 없다면?",
+    "한 번 더 보냄",
+    "기다림",
+    "No reply from your crush for 3 hours?",
+    "Text again",
+    "Wait"
+  ],
+  [
+    "love_02",
+    "연애",
+    "💐",
+    "기념일 선물은?",
+    "깜짝 선물",
+    "원하는 것 묻기",
+    "Anniversary gift?",
+    "Surprise",
+    "Ask first"
+  ],
+  [
+    "love_03",
+    "연애",
+    "📸",
+    "연애를 SNS에?",
+    "티 낸다",
+    "비밀로",
+    "Your relationship on social media?",
+    "Show it",
+    "Keep it private"
+  ],
+  [
+    "love_04",
+    "연애",
+    "💔",
+    "헤어진 사람과 친구가?",
+    "가능",
+    "불가능",
+    "Friends with an ex?",
+    "Possible",
+    "Impossible"
+  ],
+  [
+    "love_05",
+    "연애",
+    "💌",
+    "고백은 어떻게?",
+    "직접 말하기",
+    "메시지로",
+    "How to confess?",
+    "In person",
+    "By message"
+  ],
+  [
+    "love_06",
+    "연애",
+    "🕐",
+    "더 힘든 상대는?",
+    "연락이 너무 많음",
+    "연락이 너무 없음",
+    "Which is harder?",
+    "Too many texts",
+    "Too few texts"
+  ],
+  [
+    "love_07",
+    "연애",
+    "💘",
+    "더 끌리는 타입은?",
+    "나와 비슷한 사람",
+    "나와 반대인 사람",
+    "More attractive?",
+    "Similar to me",
+    "Opposite of me"
+  ],
+  [
+    "love_08",
+    "연애",
+    "🎡",
+    "첫 데이트 장소는?",
+    "맛집·카페",
+    "액티비티·놀이공원",
+    "First date spot?",
+    "Food & cafe",
+    "Activity & park"
+  ],
+  [
+    "love_09",
+    "연애",
+    "📞",
+    "연인과 연락 방식은?",
+    "전화 자주",
+    "톡 자주",
+    "Staying in touch?",
+    "Frequent calls",
+    "Frequent texts"
+  ],
+  [
+    "love_10",
+    "연애",
+    "👫",
+    "더 중요한 건?",
+    "유머 코드",
+    "가치관",
+    "What matters more?",
+    "Sense of humor",
+    "Shared values"
+  ],
+  [
+    "love_11",
+    "연애",
+    "⚡",
+    "사랑에 빠지는 스타일은?",
+    "첫눈에 반함",
+    "서서히 스며듦",
+    "Falling in love?",
+    "At first sight",
+    "Slowly over time"
+  ],
+  [
+    "love_12",
+    "연애",
+    "🗣️",
+    "다퉜을 때?",
+    "바로 풀기",
+    "시간 갖고 대화",
+    "After an argument?",
+    "Resolve now",
+    "Cool off first"
+  ],
+  [
+    "love_13",
+    "연애",
+    "📱",
+    "연인 폰 비밀번호?",
+    "공유해도 됨",
+    "프라이버시 존중",
+    "Sharing phone passcodes?",
+    "Totally fine",
+    "Keep it private"
+  ],
+  [
+    "love_14",
+    "연애",
+    "💑",
+    "선호하는 데이트는?",
+    "집 데이트",
+    "야외 데이트",
+    "Preferred date?",
+    "Staying in",
+    "Going out"
+  ],
+  [
+    "love_15",
+    "연애",
+    "🎁",
+    "기념일 챙기는 건?",
+    "100일 단위",
+    "1년 단위",
+    "Celebrating anniversaries?",
+    "Every 100 days",
+    "Every year"
+  ],
+  [
+    "love_16",
+    "연애",
+    "👀",
+    "좋아하는 사람이 생기면?",
+    "티가 남",
+    "티 안 냄",
+    "When you like someone?",
+    "Obvious",
+    "Hide it well"
+  ],
+  [
+    "love_17",
+    "연애",
+    "🤝",
+    "이성 친구와 단둘이 식사?",
+    "가능",
+    "불가능",
+    "1-on-1 meal with opposite-sex friend?",
+    "Okay",
+    "Not okay"
+  ],
+  [
+    "love_18",
+    "연애",
+    "💸",
+    "데이트 비용은?",
+    "더치페이",
+    "번갈아 내기",
+    "Date expenses?",
+    "Split every time",
+    "Take turns"
+  ],
+  [
+    "love_19",
+    "연애",
+    "✈️",
+    "장거리 연애는?",
+    "할 수 있다",
+    "힘들다",
+    "Long-distance relationship?",
+    "Can do it",
+    "Too hard"
+  ],
+  [
+    "love_20",
+    "연애",
+    "💍",
+    "이상적인 연애는?",
+    "설레는 연애",
+    "편안한 연애",
+    "Ideal relationship?",
+    "Exciting",
+    "Comfortable"
+  ],
+  [
+    "love_21",
+    "연애",
+    "🫶",
+    "더 행복한 건?",
+    "내가 더 좋아하기",
+    "상대가 더 좋아하기",
+    "Which feels better?",
+    "Loving more",
+    "Being loved more"
+  ],
+  [
+    "love_22",
+    "연애",
+    "🧥",
+    "커플템 맞추기?",
+    "좋아함",
+    "부담스러움",
+    "Matching couple items?",
+    "Love it",
+    "Too much"
+  ],
+  [
+    "love_23",
+    "연애",
+    "🗓️",
+    "일주일에 몇 번 만나기?",
+    "자주 짧게",
+    "주말에 길게",
+    "Meeting up?",
+    "Often & short",
+    "Long weekends"
+  ],
+  [
+    "love_24",
+    "연애",
+    "🎭",
+    "연애할 때 나는?",
+    "리드하는 편",
+    "따라가는 편",
+    "In a relationship?",
+    "Take the lead",
+    "Go with the flow"
+  ],
+  [
+    "love_25",
+    "연애",
+    "💬",
+    "호감 표현은?",
+    "말로 자주",
+    "행동으로",
+    "Showing affection?",
+    "Words",
+    "Actions"
+  ],
+  [
+    "work_01",
+    "학교·직장",
+    "📚",
+    "조원이 아무것도 안 한다면?",
+    "대놓고 말함",
+    "내가 함",
+    "A teammate does nothing?",
+    "Speak up",
+    "Do it myself"
+  ],
+  [
+    "work_02",
+    "학교·직장",
+    "💼",
+    "퇴근 5분 전 새 일이 온다면?",
+    "하고 감",
+    "내일 함",
+    "New task 5 minutes before leaving?",
+    "Do it now",
+    "Tomorrow"
+  ],
+  [
+    "work_03",
+    "학교·직장",
+    "🏠",
+    "더 좋은 근무 방식은?",
+    "재택",
+    "출근",
+    "Better way to work?",
+    "Remote",
+    "Office"
+  ],
+  [
+    "work_04",
+    "학교·직장",
+    "🍱",
+    "점심은?",
+    "같이",
+    "혼자",
+    "Lunch?",
+    "With others",
+    "Alone"
+  ],
+  [
+    "work_05",
+    "학교·직장",
+    "💰",
+    "하나만 고른다면?",
+    "높은 연봉",
+    "많은 휴가",
+    "Pick one",
+    "High salary",
+    "More vacation"
+  ],
+  [
+    "work_06",
+    "학교·직장",
+    "📝",
+    "마감이 일주일 뒤라면?",
+    "바로 시작",
+    "전날 몰아서",
+    "Deadline in a week?",
+    "Start now",
+    "Night before"
+  ],
+  [
+    "work_07",
+    "학교·직장",
+    "🙋",
+    "발표와 자료 조사 중?",
+    "발표",
+    "자료 조사",
+    "In a group project?",
+    "Present",
+    "Research"
+  ],
+  [
+    "work_08",
+    "학교·직장",
+    "✍️",
+    "공부할 때 필기는?",
+    "종이 노트",
+    "태블릿·노트북",
+    "Taking notes?",
+    "Paper notebook",
+    "Tablet / laptop"
+  ],
+  [
+    "work_09",
+    "학교·직장",
+    "🎧",
+    "공부·업무할 때?",
+    "조용한 곳",
+    "적당한 소음",
+    "Study / work environment?",
+    "Total silence",
+    "Ambient noise"
+  ],
+  [
+    "work_10",
+    "학교·직장",
+    "👥",
+    "과제·프로젝트는?",
+    "혼자 하기",
+    "팀으로 하기",
+    "Projects?",
+    "Solo",
+    "In a team"
+  ],
+  [
+    "work_11",
+    "학교·직장",
+    "📊",
+    "시험 유형은?",
+    "객관식",
+    "서술형",
+    "Exam format?",
+    "Multiple choice",
+    "Essay"
+  ],
+  [
+    "work_12",
+    "학교·직장",
+    "🪑",
+    "강의실·교실 자리는?",
+    "앞자리",
+    "뒷자리",
+    "Classroom seat?",
+    "Front row",
+    "Back row"
+  ],
+  [
+    "work_13",
+    "학교·직장",
+    "📆",
+    "선호하는 근무제는?",
+    "주 4일 10시간",
+    "주 5일 8시간",
+    "Work schedule?",
+    "4 days x 10h",
+    "5 days x 8h"
+  ],
+  [
+    "work_14",
+    "학교·직장",
+    "🤝",
+    "더 좋은 동료는?",
+    "일 잘하는 무뚝뚝",
+    "일 서툰 친절함",
+    "Better coworker?",
+    "Skilled & cold",
+    "Kind & clumsy"
+  ],
+  [
+    "work_15",
+    "학교·직장",
+    "🌙",
+    "벼락치기 시간대는?",
+    "새벽까지 밤샘",
+    "일찍 자고 새벽 기상",
+    "Cramming strategy?",
+    "Stay up late",
+    "Wake up early"
+  ],
+  [
+    "work_16",
+    "학교·직장",
+    "🏢",
+    "더 가고 싶은 회사는?",
+    "안정적인 대기업",
+    "자유로운 스타트업",
+    "Preferred company?",
+    "Big & stable",
+    "Free startup"
+  ],
+  [
+    "work_17",
+    "학교·직장",
+    "🗣️",
+    "회의할 때 나는?",
+    "먼저 의견 냄",
+    "듣고 정리함",
+    "In meetings?",
+    "Speak up first",
+    "Listen & summarize"
+  ],
+  [
+    "work_18",
+    "학교·직장",
+    "📧",
+    "업무 연락은?",
+    "이메일·문서",
+    "메신저·채팅",
+    "Work communication?",
+    "Email / docs",
+    "Instant chat"
+  ],
+  [
+    "work_19",
+    "학교·직장",
+    "📈",
+    "보상 방식은?",
+    "고정 급여",
+    "성과급 비중 높게",
+    "Compensation?",
+    "Fixed salary",
+    "Performance bonus"
+  ],
+  [
+    "work_20",
+    "학교·직장",
+    "🎯",
+    "더 잘하는 과목·분야는?",
+    "이과·수리",
+    "문과·언어",
+    "Stronger area?",
+    "STEM / math",
+    "Humanities / language"
+  ],
+  [
+    "work_21",
+    "학교·직장",
+    "☕",
+    "오후에 졸릴 때는?",
+    "커피 마시기",
+    "잠깐 눈 붙이기",
+    "Afternoon slump?",
+    "Drink coffee",
+    "Power nap"
+  ],
+  [
+    "work_22",
+    "학교·직장",
+    "📂",
+    "바탕화면·파일 정리는?",
+    "폴더별 깔끔",
+    "일단 바탕화면",
+    "Desktop files?",
+    "Neat folders",
+    "All on desktop"
+  ],
+  [
+    "work_23",
+    "학교·직장",
+    "🎤",
+    "질문이 생겼을 때?",
+    "바로 손들고 질문",
+    "끝나고 따로 질문",
+    "When you have a question?",
+    "Ask right away",
+    "Ask privately after"
+  ],
+  [
+    "work_24",
+    "학교·직장",
+    "🚌",
+    "통학·출퇴근 시간은?",
+    "1시간 멀어도 넓은 집",
+    "10분 거리 좁은 집",
+    "Commute trade-off?",
+    "1h commute, big home",
+    "10m commute, small home"
+  ],
+  [
+    "work_25",
+    "학교·직장",
+    "🏆",
+    "선호하는 역할은?",
+    "팀장·리더",
+    "실무·팀원",
+    "Preferred role?",
+    "Team leader",
+    "Team member"
+  ],
+  [
+    "whatif_01",
+    "상상",
+    "⏳",
+    "시간여행을 한다면?",
+    "과거",
+    "미래",
+    "Time travel?",
+    "Past",
+    "Future"
+  ],
+  [
+    "whatif_02",
+    "상상",
+    "🦸",
+    "초능력 하나만?",
+    "순간이동",
+    "투명인간",
+    "One superpower?",
+    "Teleport",
+    "Invisibility"
+  ],
+  [
+    "whatif_03",
+    "상상",
+    "🧠",
+    "더 갖고 싶은 건?",
+    "완벽한 기억력",
+    "원할 때 망각",
+    "Which would you rather have?",
+    "Perfect memory",
+    "Forget at will"
+  ],
+  [
+    "whatif_04",
+    "상상",
+    "🎰",
+    "지금 받는다면?",
+    "확실한 1억",
+    "50% 확률 3억",
+    "Take one now",
+    "Sure $100K",
+    "50% at $300K"
+  ],
+  [
+    "whatif_05",
+    "상상",
+    "🗣️",
+    "하나만 가능하다면?",
+    "모든 언어 구사",
+    "동물과 대화",
+    "Only one possible",
+    "Speak every language",
+    "Talk to animals"
+  ],
+  [
+    "whatif_06",
+    "상상",
+    "🏝️",
+    "무인도에 하나만?",
+    "칼",
+    "라이터",
+    "One item on a desert island?",
+    "Knife",
+    "Lighter"
+  ],
+  [
+    "whatif_07",
+    "상상",
+    "🔮",
+    "미래를 알 수 있다면?",
+    "알고 싶다",
+    "모르고 싶다",
+    "Could you know your future?",
+    "Tell me",
+    "Rather not"
+  ],
+  [
+    "whatif_08",
+    "상상",
+    "👽",
+    "외계인을 만난다면?",
+    "말 걸기",
+    "도망가기",
+    "You meet an alien?",
+    "Say hi",
+    "Run"
+  ],
+  [
+    "whatif_09",
+    "상상",
+    "⏸️",
+    "시간 조작 능력 하나만?",
+    "시간 멈추기",
+    "10초 되돌리기",
+    "One time power?",
+    "Freeze time",
+    "Rewind 10 seconds"
+  ],
+  [
+    "whatif_10",
+    "상상",
+    "🚀",
+    "우주여행 티켓이 공짜라면?",
+    "간다",
+    "안 간다",
+    "Free space trip ticket?",
+    "Go",
+    "Stay on Earth"
+  ],
+  [
+    "whatif_11",
+    "상상",
+    "💭",
+    "남의 속마음 읽기?",
+    "갖고 싶다",
+    "피곤할 것 같다",
+    "Mind reading?",
+    "Want it",
+    "Too exhausting"
+  ],
+  [
+    "whatif_12",
+    "상상",
+    "🔁",
+    "인생 리셋 버튼이 있다면?",
+    "기억 갖고 10살로",
+    "지금 그대로 살기",
+    "Life reset button?",
+    "Age 10 with memories",
+    "Keep living now"
+  ],
+  [
+    "whatif_13",
+    "상상",
+    "🐉",
+    "판타지 세계로 간다면?",
+    "마법사",
+    "검사",
+    "In a fantasy world?",
+    "Mage",
+    "Swordsman"
+  ],
+  [
+    "whatif_14",
+    "상상",
+    "🧟",
+    "좀비 아포칼립스가 온다면?",
+    "마트·도심에 숨기",
+    "산속으로 도망",
+    "Zombie apocalypse?",
+    "Hide in a mall",
+    "Flee to mountains"
+  ],
+  [
+    "whatif_15",
+    "상상",
+    "💸",
+    "평생 하나만 공짜라면?",
+    "전 세계 항공권",
+    "모든 음식",
+    "Free forever?",
+    "All flights",
+    "All food"
+  ],
+  [
+    "whatif_16",
+    "상상",
+    "😴",
+    "잠을 안 자도 안 피곤하다면?",
+    "좋아, 시간 2배",
+    "그래도 자고 싶어",
+    "Never need sleep?",
+    "Awesome, 2x time",
+    "Still want to sleep"
+  ],
+  [
+    "whatif_17",
+    "상상",
+    "🌊",
+    "둘 중 하나를 탐험한다면?",
+    "깊은 심해",
+    "먼 우주",
+    "Explore one?",
+    "Deep ocean",
+    "Deep space"
+  ],
+  [
+    "whatif_18",
+    "상상",
+    "🦅",
+    "동물 능력을 얻는다면?",
+    "하늘 날기",
+    "물속 숨쉬기",
+    "Animal ability?",
+    "Fly in the sky",
+    "Breathe underwater"
+  ],
+  [
+    "whatif_19",
+    "상상",
+    "🧬",
+    "복제인간을 만들 수 있다면?",
+    "만든다",
+    "절대 안 만든다",
+    "Make a clone of yourself?",
+    "Yes",
+    "Never"
+  ],
+  [
+    "whatif_20",
+    "상상",
+    "🎭",
+    "하루 동안 살아본다면?",
+    "최애 연예인",
+    "세계 최고 부자",
+    "Live one day as?",
+    "Favorite celebrity",
+    "Richest person"
+  ],
+  [
+    "whatif_21",
+    "상상",
+    "🪞",
+    "10년 뒤 나에게 한마디?",
+    "질문하기",
+    "조언 듣기",
+    "Meet yourself in 10 years?",
+    "Ask questions",
+    "Hear advice"
+  ],
+  [
+    "whatif_22",
+    "상상",
+    "🍀",
+    "평생 딱 하나만 선택?",
+    "엄청난 행운",
+    "엄청난 지능",
+    "Pick one for life?",
+    "Extreme luck",
+    "Extreme intelligence"
+  ],
+  [
+    "whatif_23",
+    "상상",
+    "🏰",
+    "살아보고 싶은 시대는?",
+    "100년 전",
+    "100년 후",
+    "Era to live in?",
+    "100 years ago",
+    "100 years ahead"
+  ],
+  [
+    "whatif_24",
+    "상상",
+    "🤖",
+    "AI가 내 일을 다 해준다면?",
+    "완전 환영",
+    "불안할 것 같아",
+    "AI does all your work?",
+    "Love it",
+    "Feels uneasy"
+  ],
+  [
+    "whatif_25",
+    "상상",
+    "🌍",
+    "인류가 멸망하지 않고 영생한다면?",
+    "영생 선택",
+    "자연스러운 수명",
+    "Immortality offered?",
+    "Live forever",
+    "Natural lifespan"
+  ],
+  [
+    "taste_01",
+    "취향",
+    "🌊",
+    "휴가지는?",
+    "바다",
+    "산",
+    "Vacation spot?",
+    "Beach",
+    "Mountains"
+  ],
+  [
+    "taste_02",
+    "취향",
+    "🐶",
+    "함께 산다면?",
+    "강아지",
+    "고양이",
+    "Live with a?",
+    "Dog",
+    "Cat"
+  ],
+  [
+    "taste_03",
+    "취향",
+    "🎬",
+    "외국 영화는?",
+    "자막",
+    "더빙",
+    "Foreign films?",
+    "Subtitles",
+    "Dubbing"
+  ],
+  [
+    "taste_04",
+    "취향",
+    "🍿",
+    "스포일러는?",
+    "절대 싫어",
+    "알아도 괜찮아",
+    "Spoilers?",
+    "Hate them",
+    "Fine with me"
+  ],
+  [
+    "taste_05",
+    "취향",
+    "❄️",
+    "더 견디기 힘든 건?",
+    "더위",
+    "추위",
+    "Harder to bear?",
+    "Heat",
+    "Cold"
+  ],
+  [
+    "taste_06",
+    "취향",
+    "🎧",
+    "노래 들을 때는?",
+    "가사",
+    "멜로디",
+    "In a song you hear?",
+    "Lyrics",
+    "Melody"
+  ],
+  [
+    "taste_07",
+    "취향",
+    "📖",
+    "책은?",
+    "종이책",
+    "전자책",
+    "Books?",
+    "Paper",
+    "E-book"
+  ],
+  [
+    "taste_08",
+    "취향",
+    "🏙️",
+    "살고 싶은 곳은?",
+    "대도시",
+    "한적한 동네",
+    "Where to live?",
+    "Big city",
+    "Quiet town"
+  ],
+  [
+    "taste_09",
+    "취향",
+    "📺",
+    "드라마 보는 스타일은?",
+    "방영할 때 바로",
+    "완결 후 몰아보기",
+    "Watching a series?",
+    "Weekly as it airs",
+    "Binge when finished"
+  ],
+  [
+    "taste_10",
+    "취향",
+    "🎢",
+    "놀이공원 가면?",
+    "스릴 놀이기구",
+    "퍼레이드·구경",
+    "At a theme park?",
+    "Thrill rides",
+    "Parades & vibes"
+  ],
+  [
+    "taste_11",
+    "취향",
+    "🎨",
+    "선호하는 인테리어는?",
+    "미니멀·깔끔",
+    "아기자기·따뜻",
+    "Interior style?",
+    "Minimalist",
+    "Cozy & cluttered"
+  ],
+  [
+    "taste_12",
+    "취향",
+    "👕",
+    "옷 살 때 더 중요한 건?",
+    "편안함",
+    "디자인",
+    "Buying clothes?",
+    "Comfort",
+    "Style"
+  ],
+  [
+    "taste_13",
+    "취향",
+    "🌸",
+    "더 좋아하는 계절은?",
+    "봄",
+    "가을",
+    "Favorite season?",
+    "Spring",
+    "Autumn"
+  ],
+  [
+    "taste_14",
+    "취향",
+    "🎥",
+    "영화 장르는?",
+    "코미디·힐링",
+    "스릴러·액션",
+    "Movie genre?",
+    "Comedy / feel-good",
+    "Thriller / action"
+  ],
+  [
+    "taste_15",
+    "취향",
+    "🎵",
+    "공연은?",
+    "스탠딩·신나게",
+    "좌석·편하게",
+    "At a concert?",
+    "Standing crowd",
+    "Seated comfort"
+  ],
+  [
+    "taste_16",
+    "취향",
+    "✈️",
+    "여행 스타일은?",
+    "휴양·호캉스",
+    "관광·알차게",
+    "Travel style?",
+    "Resort & rest",
+    "Sightseeing"
+  ],
+  [
+    "taste_17",
+    "취향",
+    "📷",
+    "여행 가서 사진은?",
+    "풍경 위주",
+    "내 얼굴 위주",
+    "Travel photos?",
+    "Scenery",
+    "Selfies"
+  ],
+  [
+    "taste_18",
+    "취향",
+    "🌅",
+    "더 좋아하는 풍경은?",
+    "일출",
+    "노을",
+    "Better view?",
+    "Sunrise",
+    "Sunset"
+  ],
+  [
+    "taste_19",
+    "취향",
+    "🏠",
+    "집 고를 때?",
+    "채광 좋은 집",
+    "뷰가 좋은 집",
+    "Choosing a home?",
+    "Great sunlight",
+    "Great view"
+  ],
+  [
+    "taste_20",
+    "취향",
+    "🎤",
+    "노래방 가면?",
+    "발라드",
+    "댄스·신나는 곡",
+    "At karaoke?",
+    "Ballads",
+    "Upbeat hits"
+  ],
+  [
+    "taste_21",
+    "취향",
+    "📚",
+    "이야기 결말은?",
+    "해피엔딩",
+    "여운 남는 새드엔딩",
+    "Story endings?",
+    "Happy ending",
+    "Bittersweet / sad"
+  ],
+  [
+    "taste_22",
+    "취향",
+    "👟",
+    "신발은 주로?",
+    "운동화",
+    "구두·부츠",
+    "Everyday shoes?",
+    "Sneakers",
+    "Dress shoes / boots"
+  ],
+  [
+    "taste_23",
+    "취향",
+    "🕯️",
+    "선호하는 향기는?",
+    "시원한 비누·우디",
+    "달콤한 과일·꽃",
+    "Preferred scent?",
+    "Fresh / woody",
+    "Sweet / floral"
+  ],
+  [
+    "taste_24",
+    "취향",
+    "🎭",
+    "뮤지컬 vs 콘서트?",
+    "뮤지컬",
+    "콘서트",
+    "Live show?",
+    "Musical",
+    "Concert"
+  ],
+  [
+    "taste_25",
+    "취향",
+    "🎨",
+    "무채색 옷 vs 컬러 옷?",
+    "무채색",
+    "포인트 컬러",
+    "Wardrobe palette?",
+    "Monochrome",
+    "Colorful"
+  ],
+  [
+    "tech_01",
+    "게임·디지털",
+    "🎮",
+    "게임할 때는?",
+    "스토리",
+    "경쟁",
+    "In games?",
+    "Story",
+    "Competition"
+  ],
+  [
+    "tech_02",
+    "게임·디지털",
+    "🌗",
+    "화면 모드는?",
+    "다크",
+    "라이트",
+    "Screen mode?",
+    "Dark",
+    "Light"
+  ],
+  [
+    "tech_03",
+    "게임·디지털",
+    "🔔",
+    "알림 배지는?",
+    "바로 지움",
+    "쌓아 둠",
+    "Notification badges?",
+    "Clear them",
+    "Let them pile up"
+  ],
+  [
+    "tech_04",
+    "게임·디지털",
+    "📺",
+    "영상 재생 속도는?",
+    "1배속",
+    "빠르게",
+    "Video speed?",
+    "Normal",
+    "Faster"
+  ],
+  [
+    "tech_05",
+    "게임·디지털",
+    "🗂️",
+    "사진첩은?",
+    "정리함",
+    "쌓아 둠",
+    "Your photo library?",
+    "Organized",
+    "A pile"
+  ],
+  [
+    "tech_06",
+    "게임·디지털",
+    "🤖",
+    "더 먼저 갖고 싶은 건?",
+    "청소 로봇",
+    "요리 로봇",
+    "Which robot first?",
+    "Cleaning",
+    "Cooking"
+  ],
+  [
+    "tech_07",
+    "게임·디지털",
+    "🕹️",
+    "어려운 구간에서는?",
+    "끝까지 도전",
+    "공략 검색",
+    "Stuck on a hard level?",
+    "Keep trying",
+    "Look it up"
+  ],
+  [
+    "tech_08",
+    "게임·디지털",
+    "📵",
+    "하루를 버틴다면?",
+    "영상 없이",
+    "메신저 없이",
+    "Survive one day without?",
+    "Videos",
+    "Messaging"
+  ],
+  [
+    "tech_09",
+    "게임·디지털",
+    "📱",
+    "스마트폰 케이스는?",
+    "낀다",
+    "생폰",
+    "Phone case?",
+    "Always on",
+    "Naked phone"
+  ],
+  [
+    "tech_10",
+    "게임·디지털",
+    "🎧",
+    "이어폰 vs 헤드폰?",
+    "이어폰",
+    "헤드폰",
+    "Audio gear?",
+    "Earbuds",
+    "Headphones"
+  ],
+  [
+    "tech_11",
+    "게임·디지털",
+    "💻",
+    "브라우저 탭은?",
+    "필요한 것만",
+    "수십 개 열어둠",
+    "Browser tabs?",
+    "Keep it minimal",
+    "Dozens open"
+  ],
+  [
+    "tech_12",
+    "게임·디지털",
+    "⌨️",
+    "키보드 타건감은?",
+    "조용하게",
+    "찰칵찰칵",
+    "Keyboard feel?",
+    "Quiet",
+    "Clicky"
+  ],
+  [
+    "tech_13",
+    "게임·디지털",
+    "🔋",
+    "폰 충전 스타일은?",
+    "틈틈이 충전",
+    "거의 방전 후 충전",
+    "Phone charging?",
+    "Top up often",
+    "Wait till low"
+  ],
+  [
+    "tech_14",
+    "게임·디지털",
+    "🎯",
+    "게임 난이도는?",
+    "쉬움·보통",
+    "어려움·하드코어",
+    "Game difficulty?",
+    "Easy / Normal",
+    "Hardcore"
+  ],
+  [
+    "tech_15",
+    "게임·디지털",
+    "🎬",
+    "유튜브 영상 길이는?",
+    "쇼츠·짧은 영상",
+    "긴 영상",
+    "YouTube preference?",
+    "Shorts",
+    "Long-form"
+  ],
+  [
+    "tech_16",
+    "게임·디지털",
+    "💬",
+    "메신저 답장 스타일은?",
+    "한 번에 길게",
+    "여러 번 나눠서",
+    "Texting style?",
+    "One long message",
+    "Multiple short texts"
+  ],
+  [
+    "tech_17",
+    "게임·디지털",
+    "🔇",
+    "스마트폰 모드는?",
+    "항상 무음·진동",
+    "벨소리 켬",
+    "Phone ringer?",
+    "Always silent/vibrate",
+    "Sound on"
+  ],
+  [
+    "tech_18",
+    "게임·디지털",
+    "🕹️",
+    "게임 플랫폼은?",
+    "PC·콘솔",
+    "모바일",
+    "Gaming platform?",
+    "PC / Console",
+    "Mobile"
+  ],
+  [
+    "tech_19",
+    "게임·디지털",
+    "🔐",
+    "비밀번호 관리는?",
+    "비밀번호 관리자",
+    "직접 외움",
+    "Passwords?",
+    "Password manager",
+    "Memorize them"
+  ],
+  [
+    "tech_20",
+    "게임·디지털",
+    "📷",
+    "화면 캡처 후엔?",
+    "쓰고 바로 삭제",
+    "갤러리에 방치",
+    "Screenshots?",
+    "Delete after use",
+    "Leave forever"
+  ],
+  [
+    "tech_21",
+    "게임·디지털",
+    "🎵",
+    "음악 스트리밍은?",
+    "플레이리스트 듣기",
+    "랜덤 추천 듣기",
+    "Music listening?",
+    "My playlists",
+    "Auto-radio / mix"
+  ],
+  [
+    "tech_22",
+    "게임·디지털",
+    "🖥️",
+    "듀얼 모니터는?",
+    "필수",
+    "하나로 충분",
+    "Dual monitors?",
+    "Must-have",
+    "One is enough"
+  ],
+  [
+    "tech_23",
+    "게임·디지털",
+    "🌐",
+    "새 기능 업데이트가 뜨면?",
+    "바로 업데이트",
+    "나중에 미룸",
+    "OS updates?",
+    "Install right away",
+    "Remind me later"
+  ],
+  [
+    "tech_24",
+    "게임·디지털",
+    "🎮",
+    "멀티 게임에서 나는?",
+    "공격·딜러",
+    "지원·서포터",
+    "Multiplayer role?",
+    "Damage / carry",
+    "Support / healer"
+  ],
+  [
+    "tech_25",
+    "게임·디지털",
+    "🔊",
+    "게임할 때 배경음악은?",
+    "켜고 함",
+    "끄고 내 노래",
+    "Game BGM?",
+    "Keep it on",
+    "Play my own music"
+  ],
+  [
+    "friend_01",
+    "우정",
+    "🎂",
+    "친구 생일 축하는?",
+    "0시 정각",
+    "만나서",
+    "Birthday wishes for a friend?",
+    "At midnight",
+    "In person"
+  ],
+  [
+    "friend_02",
+    "우정",
+    "🤫",
+    "친구 얼굴에 김이 묻었다면?",
+    "바로 말함",
+    "눈치로 알림",
+    "Food on a friend’s face?",
+    "Tell them",
+    "Hint at it"
+  ],
+  [
+    "friend_03",
+    "우정",
+    "💸",
+    "친구에게 빌려준 1만 원?",
+    "달라고 함",
+    "잊어버림",
+    "A friend owes you $10?",
+    "Ask for it",
+    "Let it go"
+  ],
+  [
+    "friend_04",
+    "우정",
+    "👗",
+    "친구 새 옷이 별로라면?",
+    "솔직하게",
+    "좋게 말함",
+    "Friend’s new outfit looks bad?",
+    "Be honest",
+    "Be nice"
+  ],
+  [
+    "friend_05",
+    "우정",
+    "🗺️",
+    "친구와 여행 스타일은?",
+    "분 단위 계획",
+    "즉흥",
+    "Travel style with friends?",
+    "Detailed plan",
+    "Spontaneous"
+  ],
+  [
+    "friend_06",
+    "우정",
+    "📞",
+    "친구의 갑작스런 전화?",
+    "바로 받음",
+    "메시지 보냄",
+    "A friend calls out of nowhere?",
+    "Pick up",
+    "Text back"
+  ],
+  [
+    "friend_07",
+    "우정",
+    "👥",
+    "더 좋은 쪽은?",
+    "넓은 인맥",
+    "깊은 친구 몇 명",
+    "Which is better?",
+    "Many friends",
+    "A few close ones"
+  ],
+  [
+    "friend_08",
+    "우정",
+    "💬",
+    "단톡방에서 나는?",
+    "수다 주도",
+    "읽고 반응만",
+    "In group chats?",
+    "Active talker",
+    "Mostly lurking"
+  ],
+  [
+    "friend_09",
+    "우정",
+    "⏰",
+    "친구가 30분 늦는다면?",
+    "솔직히 화남",
+    "괜찮아, 천천히 와",
+    "Friend is 30 min late?",
+    "Honestly annoyed",
+    "No worries"
+  ],
+  [
+    "friend_10",
+    "우정",
+    "😢",
+    "친구가 고민을 털어놓으면?",
+    "공감·위로 먼저",
+    "해결책 제시",
+    "Friend vents a problem?",
+    "Empathy first",
+    "Give solutions"
+  ],
+  [
+    "friend_11",
+    "우정",
+    "🎉",
+    "생일 파티는?",
+    "여럿이 시끌벅적",
+    "절친과 조용히",
+    "Birthday hangout?",
+    "Big party",
+    "Quiet with close friends"
+  ],
+  [
+    "friend_12",
+    "우정",
+    "🍜",
+    "친구랑 메뉴 정할 때?",
+    "내가 정함",
+    "아무거나 좋아",
+    "Picking where to eat?",
+    "I decide",
+    "Anything is fine"
+  ],
+  [
+    "friend_13",
+    "우정",
+    "📸",
+    "친구랑 찍은 굴욕 사진은?",
+    "재밌어서 보관",
+    "바로 삭제",
+    "Unflattering photo of a friend?",
+    "Keep for laughs",
+    "Delete it"
+  ],
+  [
+    "friend_14",
+    "우정",
+    "🏠",
+    "친구가 예고 없이 집 앞이라면?",
+    "반갑게 나감",
+    "당황스러움",
+    "Friend shows up unannounced?",
+    "Happy to see them",
+    "A bit flustered"
+  ],
+  [
+    "friend_15",
+    "우정",
+    "🎁",
+    "친구 생일 선물은?",
+    "기프티콘",
+    "직접 고른 물건",
+    "Birthday gift for a friend?",
+    "Gift card / e-voucher",
+    "Handpicked item"
+  ],
+  [
+    "friend_16",
+    "우정",
+    "✈️",
+    "여행 중 친구와 의견이 다르면?",
+    "잠시 따로 다니기",
+    "끝까지 같이 다니기",
+    "Disagree on travel plans?",
+    "Split up briefly",
+    "Stick together"
+  ],
+  [
+    "friend_17",
+    "우정",
+    "🤫",
+    "비밀을 지키기 가장 좋은 방법은?",
+    "아무에게도 안 말함",
+    "제3자에게만 살짝",
+    "Keeping a secret?",
+    "Tell nobody",
+    "Tell one unrelated person"
+  ],
+  [
+    "friend_18",
+    "우정",
+    "📱",
+    "오랜만에 연락 온 친구?",
+    "반갑게 답장",
+    "무슨 일이지 의심",
+    "Text from an old friend?",
+    "Gladly reply",
+    "Suspicious why"
+  ],
+  [
+    "friend_19",
+    "우정",
+    "🍽️",
+    "친구가 내 음식을 한 입만 달라면?",
+    "당연히 줌",
+    "살짝 아까움",
+    "Friend asks for a bite?",
+    "Of course",
+    "Secretly reluctant"
+  ],
+  [
+    "friend_20",
+    "우정",
+    "🚗",
+    "친구 모임에서 나는?",
+    "약속 잡는 총무",
+    "참석만 하는 편",
+    "In friend groups?",
+    "The organizer",
+    "Just show up"
+  ],
+  [
+    "friend_21",
+    "우정",
+    "🎮",
+    "친구와 게임할 때?",
+    "진지하게 이기기",
+    "웃고 즐기기",
+    "Gaming with friends?",
+    "Play to win",
+    "Play for laughs"
+  ],
+  [
+    "friend_22",
+    "우정",
+    "🤝",
+    "새 모임에 가면?",
+    "먼저 말 걸기",
+    "말 걸어주길 기다림",
+    "At a new gathering?",
+    "Break the ice",
+    "Wait to be approached"
+  ],
+  [
+    "friend_23",
+    "우정",
+    "💬",
+    "친구와 연락 빈도는?",
+    "매일 소소하게",
+    "가끔 만나서 몰아서",
+    "Keeping up with friends?",
+    "Small texts daily",
+    "Catch up in person"
+  ],
+  [
+    "friend_24",
+    "우정",
+    "🎤",
+    "친구가 말도 안 되는 자랑을 하면?",
+    "맞장구 쳐줌",
+    "장난으로 팩폭",
+    "Friend brags ridiculously?",
+    "Hype them up",
+    "Playfully roast them"
+  ],
+  [
+    "friend_25",
+    "우정",
+    "🌙",
+    "밤새 이야기한다면?",
+    "연애·인간관계",
+    "진로·인생 고민",
+    "Late-night talks?",
+    "Love & gossip",
+    "Life & future"
+  ]
+].map(
+  ([id, category, emoji, q, a, b, q_en, a_en, b_en]) => ({ id, category, emoji, q, a, b, q_en, a_en, b_en })
+);
+
+
 'use strict';
 const COUNTRIES = {KR:'🇰🇷 한국',US:'🇺🇸 미국',JP:'🇯🇵 일본',BR:'🇧🇷 브라질',IN:'🇮🇳 인도',FR:'🇫🇷 프랑스',ID:'🇮🇩 인도네시아',MX:'🇲🇽 멕시코',ETC:'🌍 기타'};
 /* 기기 언어: 한국어면 ko, 그 외는 en */
@@ -59,6 +2276,7 @@ const cat = c => T(c, EN_CATS[c] || c);
 const tx = k => KO ? q()[k] : q()[k + '_en'] || q()[k];
 const AGES = ['13-15','16-19','20-24','25-29','30+'];
 const CATS = ['전체','음식','일상','연애','학교·직장','상상','취향','게임·디지털','우정'];
+const ROUND_SIZE = 10;
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -86,21 +2304,57 @@ function detectCountry() {
 }
 
 let S = { step:'start', country:detectCountry(), age:load('age'), cat:'전체' };
-let busy = false, error = false;
+let busy = false, errorMsg = '';
+
+function getConfig() {
+  const cfg = window.CONFIG;
+  if (!cfg || !cfg.url || !cfg.key || cfg.url.includes('YOUR_PROJECT_ID') || cfg.key.includes('YOUR_SUPABASE')) {
+    throw new Error('CONFIG_MISSING');
+  }
+  return { url: cfg.url.replace(/\/+$/, ''), key: cfg.key.trim() };
+}
 
 async function rpc(name, body) {
-  const r = await fetch(`${CONFIG.url}/rest/v1/rpc/${name}`, {
-    method:'POST', headers:{ apikey:CONFIG.key, 'Content-Type':'application/json' }, body:JSON.stringify(body)
+  const { url, key } = getConfig();
+  const r = await fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: Object.assign(
+      { apikey: key, 'Content-Type': 'application/json' },
+      key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}
+    ),
+    body: JSON.stringify(body)
   });
-  if (!r.ok) throw new Error(r.status);
+  if (!r.ok) {
+    const detail = await r.text().catch(() => '');
+    console.error(`[Flickpick] RPC ${name} failed (${r.status}):`, detail);
+    throw new Error(`HTTP_${r.status}`);
+  }
   return r.json();
 }
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRound(category, votedIds) {
+  const pool = (window.QUESTIONS || []).filter(item => category === '전체' || item.category === category);
+  const seen = new Set(votedIds || []);
+  const unseen = shuffle(pool.filter(item => !seen.has(item.id)));
+  const already = shuffle(pool.filter(item => seen.has(item.id)));
+  return unseen.concat(already).slice(0, ROUND_SIZE);
+}
+
 const pct = (a, n) => Math.round(a / n * 100);
 const q = () => S.list[S.i];
 const opt = (key, value, label) => `<button class="opt" data-act="set" data-k="${key}" data-v="${value}" aria-pressed="${S[key] === value}">${label}</button>`;
 const choices = act => ['a','b'].map(k => `<button class="pick ${k}" data-act="${act}" data-v="${k}">${esc(tx(k))}</button>`).join('');
 const screen = (top, lead, act) => `<header><span>Flickpick</span><span>${top}</span></header>
-  <div class="stage"><div class="lead">${lead}</div><div class="act">${act}${error ? `<p role="alert">${T('서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.','Could not reach the server. Please try again.')}</p>` : ''}</div></div>`;
+  <div class="stage"><div class="lead">${lead}</div><div class="act">${act}${errorMsg ? `<p role="alert">${esc(errorMsg)}</p>` : ''}</div></div>`;
 const progress = () => `${S.i + 1} / ${S.list.length}`;
 
 const views = {
@@ -139,9 +2393,23 @@ const views = {
 const render = () => { document.documentElement.lang = T('ko','en'); app.innerHTML = views[S.step](); };
 addEventListener('languagechange', () => { KO = isKo(); render(); });
 
+function formatError(err) {
+  const m = err?.message || '';
+  if (m === 'CONFIG_MISSING') {
+    return T('index.html 상단의 CONFIG에 Supabase URL과 anon key를 먼저 입력해 주세요.', 'Please set your Supabase URL and anon key in CONFIG at the top of index.html.');
+  }
+  if (m === 'HTTP_404') {
+    return T('서버 함수를 찾지 못했어요(404). setup.sql을 Supabase에서 실행했는지 확인해 주세요.', 'Server function not found (404). Please run setup.sql in Supabase.');
+  }
+  if (m === 'HTTP_401' || m === 'HTTP_403') {
+    return T('인증에 실패했어요(401/403). index.html의 CONFIG anon key를 확인해 주세요.', 'Authentication failed (401/403). Please check your anon key in CONFIG.');
+  }
+  return T('서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.', 'Could not reach the server. Please try again.');
+}
+
 async function act(name, el) {
   if (busy) return;
-  error = false;
+  errorMsg = '';
   if (name === 'set') { S[el.dataset.k] = el.dataset.v; save(el.dataset.k, el.dataset.v); return render(); }
   if (name === 'choose') { S.choice = el.dataset.v; S.step = 'predict'; }
   else if (name === 'next') { if (++S.i < S.list.length) S.step = 'question'; else S.step = 'final'; }
@@ -151,17 +2419,21 @@ async function act(name, el) {
     app.querySelectorAll('button').forEach(b => b.disabled = true);
     try {
       if (name === 'begin') {
-        const list = await rpc('get_round', { p_voter:voter, p_category:S.cat === '전체' ? null : S.cat });
+        const votedIds = await rpc('get_voted_ids', { p_voter: voter });
+        const list = pickRound(S.cat, votedIds);
         if (!list.length) throw new Error('empty');
         Object.assign(S, { list, i:0, hits:0, scored:0, log:[], step:'question' });
       } else {
-        const r = await rpc('cast_vote', { p_voter:voter, p_q:q().id, p_choice:S.choice, p_country:S.country, p_age:S.age });
+        const r = await rpc('cast_vote', { p_voter: voter, p_q: q().id, p_choice: S.choice, p_country: S.country, p_age: S.age });
         const tie = r.a * 2 === r.total;
         S.hit = tie ? null : el.dataset.v === (r.a * 2 > r.total ? 'a' : 'b');
         if (!tie) { S.scored++; if (S.hit) S.hits++; }
-        S.res = r; S.log.push({ choice:S.choice, countries:r.countries }); S.step = 'result';
+        S.res = r; S.log.push({ choice: S.choice, countries: r.countries }); S.step = 'result';
       }
-    } catch { error = true; }
+    } catch (err) {
+      console.error(err);
+      errorMsg = formatError(err);
+    }
     busy = false;
   }
   render();
